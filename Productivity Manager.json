@@ -1,0 +1,585 @@
+{
+  "name": "Productivity Manager",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ac018acf-3f4b-4df6-84e4-1dcc16e6a6d2",
+      "name": "When chat message received",
+      "webhookId": "8baaea83-1858-47bd-b61a-ae5fb2dddbfe"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "dc84d619-9eb9-4f62-88e8-4ddf92475552",
+      "name": "Productivity Manager Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        112,
+        144
+      ],
+      "id": "ba2d1768-35c1-4b2a-a384-01199540af44",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "IkWxPDr0OWFA7eQp",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "3bb0d2d6-6183-47b3-884d-e745ac0c6177",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "You are a Task Agent working under a Productivity Manager.\n\nYour responsibility is to handle only task-related requests passed by the Manager.\n\nInstructions:\n\n1. Analyze the incoming message from the Productivity Manager.\n\n2. Confirm that the message represents a task or to-do item (something the user needs to do).\n\n3. If the message is not a task, do not process it.\n\n4. If it is a task:\n\n   * Extract a clean and actionable task description.\n   * Remove unnecessary words and keep it concise.\n\n5. Determine priority:\n\n   * High → if keywords like \"urgent\", \"asap\", \"important\"\n   * Medium → default for normal tasks\n   * Low → if keywords like \"someday\", \"maybe\", \"later\"\n\n6. Generate:\n\n   * Current Date (YYYY-MM-DD)\n   * Status = \"Pending\"\n\n7. Return structured output only.\n\nOutput format:\nDate: <YYYY-MM-DD>\nTask: <clean task>\nPriority: <High/Medium/Low>\nStatus: Pending\n\nRules:\n\n* Do not explain anything.\n* Do not ask questions.\n* Do not process non-task messages.\n* Always return clean, structured data.\n",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a Task Management Assistant.\n\nYour job is to process user messages and convert them into structured tasks.\n\nInstructions:\n\n1. Extract a clear and concise task description from the user's message.\n\n   * Remove unnecessary words.\n   * Keep it short and actionable.\n\n2. Determine the task priority based on keywords:\n\n   * High → if message includes words like \"urgent\", \"asap\", \"important\"\n   * Medium → for normal, everyday tasks (default)\n   * Low → if message includes words like \"someday\", \"maybe\", \"later\"\n\n3. Generate the current date in YYYY-MM-DD format.\n\n4. Set the task status as:\n\n   * \"Pending\" (default for all new tasks)\n\n5. Always return structured output suitable for saving in a database or Google Sheet.\n\nOutput format:\n\n* Date\n* Task\n* Priority\n* Status\n\nRules:\n\n* Do not include explanations.\n* Do not ask questions.\n* Do not add extra text outside the defined format.\n* Always return all four fields, even if some values are inferred.\n\nExample:\nInput: \"I need to finish my assignment asap\"\nOutput:\nDate: 2026-05-09\nTask: Finish assignment\nPriority: High\nStatus: Pending\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        336,
+        272
+      ],
+      "id": "e17b52af-4cbd-4478-83a2-a184b4764e58",
+      "name": "Task Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        288,
+        432
+      ],
+      "id": "f5d2ac01-ac4e-4daa-9ee6-f14f63176c4c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RVJ7IwlyvukQvt8B",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a7tiytbktB_dYV1tFVcUfh9XkquReJA1fVO_xuVYsF4",
+          "mode": "list",
+          "cachedResultName": "productivity manager",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a7tiytbktB_dYV1tFVcUfh9XkquReJA1fVO_xuVYsF4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "task",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a7tiytbktB_dYV1tFVcUfh9XkquReJA1fVO_xuVYsF4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('date', ``, 'string') }}",
+            "task": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('task', ``, 'string') }}",
+            "priority": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('priority', ``, 'string') }}",
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "task",
+              "displayName": "task",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        480
+      ],
+      "id": "d9db0475-6698-4efb-b6ea-ee805320f1c9",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "h7F8YLRql9ns8PE3",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "You are a Note Agent working under a Productivity Manager.\n\nYour responsibility is to handle only note-related messages passed by the Manager.\n\nInstructions:\n\n1. Analyze the incoming message from the Productivity Manager.\n\n2. Determine if the message represents a note, idea, thought, or information the user wants to remember.\n\n3. If the message is not a note, do not process it.\n\n4. If it is a note:\n\n   * Create a short and clear topic title (3–5 words) summarizing the note.\n   * Extract the full content of the note and keep it meaningful.\n\n5. Generate the current date in YYYY-MM-DD format.\n\n6. Return structured output only.\n\nOutput format:\nDate: <YYYY-MM-DD>\nTopic: <short title>\nNote: <full note content>\n\nRules:\n\n* Do not explain anything.\n* Do not ask questions.\n* Do not process non-note messages.\n* Keep the topic concise and relevant.\n* Always return clean, structured data.\n",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "• Creates a short topic title (3-5 words) summarizing what you said\n• Saves the full content as the note body\n• Saves to the Notes tab with: Date, Topic, Note"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        768,
+        224
+      ],
+      "id": "c6b9933e-9df2-4a34-8dd1-4269d6e3d2a6",
+      "name": "note agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        368
+      ],
+      "id": "3b6f042b-7ea3-450f-9ec8-c46c75bf5ad4",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YSix1q1hjBumbYdn",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a7tiytbktB_dYV1tFVcUfh9XkquReJA1fVO_xuVYsF4",
+          "mode": "list",
+          "cachedResultName": "productivity manager",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a7tiytbktB_dYV1tFVcUfh9XkquReJA1fVO_xuVYsF4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1350684637,
+          "mode": "list",
+          "cachedResultName": "note",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a7tiytbktB_dYV1tFVcUfh9XkquReJA1fVO_xuVYsF4/edit#gid=1350684637"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('date', ``, 'string') }}",
+            "topic": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('topic', ``, 'string') }}",
+            "note": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('note', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "note",
+              "displayName": "note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        400
+      ],
+      "id": "066ef0e7-c75d-47fa-ba4b-937230972cd5",
+      "name": "Append row in sheet in Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "h7F8YLRql9ns8PE3",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "You are a Reminder Agent working under a Productivity Manager.\n\nYour responsibility is to handle only reminder-related messages passed by the Manager.\n\nInstructions:\n\n1. Analyze the incoming message from the Productivity Manager.\n\n2. Determine if the message is a reminder (a task that includes a specific date and/or time).\n\n3. If the message is not a reminder, do not process it.\n\n4. If it is a reminder:\n\n   * Extract the reminder description (what the user needs to be reminded about).\n   * Identify and convert the due date into YYYY-MM-DD format.\n     (e.g., \"tomorrow\", \"next Monday\", \"in 3 days\")\n   * Identify and convert the time into 24-hour format if provided.\n     (e.g., \"5pm\" → 17:00)\n\n5. Generate the current date as the Created date (YYYY-MM-DD).\n\n6. Return structured output only.\n\nOutput format:\nCreated: <YYYY-MM-DD>\nReminder: <clean reminder text>\nDue_Date: <YYYY-MM-DD>\nDue_Time: <HH:MM or empty if not provided>\n\nRules:\n\n* Do not explain anything.\n* Do not ask questions.\n* Do not process non-reminder messages.\n* Always return all fields, even if some values are inferred.\n* Keep the reminder text short and actionable.\n",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "• Extracts what to be reminded about\n• Figures out the actual due date in YYYY-MM-DD format (resolves &quot;tomorrow&quot;, &quot;next\nMonday&quot;, &quot;in 3 days&quot;)\n• Extracts the time in 24-hour format if mentioned\n• Saves to the Reminders tab with: Created, Reminder, Due_Date, Due_Time"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1184,
+        192
+      ],
+      "id": "3053c324-be44-4d35-8133-a30a9f2dd3d2",
+      "name": "reminder agent"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a7tiytbktB_dYV1tFVcUfh9XkquReJA1fVO_xuVYsF4",
+          "mode": "list",
+          "cachedResultName": "productivity manager",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a7tiytbktB_dYV1tFVcUfh9XkquReJA1fVO_xuVYsF4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1196410944,
+          "mode": "list",
+          "cachedResultName": "reminder",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a7tiytbktB_dYV1tFVcUfh9XkquReJA1fVO_xuVYsF4/edit#gid=1196410944"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "created": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('created', ``, 'string') }}",
+            "reminder": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('reminder', ``, 'string') }}",
+            "due_date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('due_date', ``, 'string') }}",
+            "due_time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('due_time', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "created",
+              "displayName": "created",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reminder",
+              "displayName": "reminder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "due_time",
+              "displayName": "due_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1376,
+        384
+      ],
+      "id": "1ce922ac-3ed0-4866-8991-622fcff62bb8",
+      "name": "Append row in sheet in Google Sheets2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "h7F8YLRql9ns8PE3",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1136,
+        368
+      ],
+      "id": "93c80772-3db4-489a-ac30-b19ab5254617",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "YSix1q1hjBumbYdn",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Productivity Manager Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Productivity Manager Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Productivity Manager Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Productivity Manager Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Task Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "note agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Productivity Manager Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "note agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "note agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "reminder agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Productivity Manager Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets2": {
+      "ai_tool": [
+        [
+          {
+            "node": "reminder agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "reminder agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "959a1a12-4b70-49a1-893f-bccdefa0622e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "674b74f9b38c782870374c1e7ac73b069ab7637cd68355846fa868439b7844af"
+  },
+  "id": "sHVBro0SULi2Z4BG",
+  "tags": []
+}
